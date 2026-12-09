@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Meterly — API keys & usage billing</title>
+  <style>
+    :root {
+      --bg: #1c1c1e; --panel: #242426; --panel-2: #2b2b2e; --line: #3a3a3e;
+      --text: #f2f2f3; --muted: #a7a7ad; --blue: #5b84b8; --blue-dark: #3f6696;
+      --green: #67b58a; --amber: #d2a24c; --red: #cf6b6b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    a { color: var(--blue); }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 28px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: rgba(28,28,30,.94); backdrop-filter: blur(8px); z-index: 5; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; font-size: 20px; letter-spacing: -.02em; }
+    .logo { width: 34px; height: 34px; border-radius: 9px; background: var(--blue-dark); display: grid; place-items: center; font-size: 18px; }
+    .brand small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: 0; }
+    .tenant { color: var(--muted); font-size: 14px; text-align: right; }
+    .tenant strong { color: var(--text); }
+    main { max-width: 1180px; margin: 0 auto; padding: 30px 22px 56px; }
+    .hero { display: flex; justify-content: space-between; gap: 24px; align-items: end; margin-bottom: 24px; }
+    h1 { font-size: clamp(30px, 4vw, 46px); line-height: 1.05; letter-spacing: -.035em; margin: 0 0 10px; max-width: 720px; }
+    .hero p { color: var(--muted); margin: 0; max-width: 680px; line-height: 1.55; }
+    .pill { display: inline-block; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+    .label { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+    .value { font-size: 30px; font-weight: 760; letter-spacing: -.03em; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 6px; line-height: 1.45; }
+    .two { display: grid; grid-template-columns: 1.65fr 1fr; gap: 14px; margin-bottom: 14px; }
+    h2 { font-size: 18px; margin: 0 0 4px; letter-spacing: -.01em; }
+    .section-sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+    .chart { height: 190px; display: flex; align-items: end; gap: 8px; padding-top: 10px; border-bottom: 1px solid var(--line); }
+    .bar-wrap { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: end; align-items: center; gap: 8px; min-width: 0; }
+    .bar { width: 100%; max-width: 34px; background: var(--blue); border-radius: 6px 6px 0 0; min-height: 4px; }
+    .bar.today { background: var(--green); }
+    .bar-label { color: var(--muted); font-size: 10px; white-space: nowrap; transform: rotate(-35deg); transform-origin: top center; height: 18px; }
+    .progress { height: 10px; background: var(--panel-2); border-radius: 999px; overflow: hidden; margin: 14px 0 8px; }
+    .progress > div { height: 100%; background: var(--blue); border-radius: inherit; }
+    .rows { display: grid; gap: 10px; margin-top: 16px; font-size: 14px; }
+    .row { display: flex; justify-content: space-between; gap: 16px; }
+    .row span:first-child { color: var(--muted); }
+    .row.total { border-top: 1px solid var(--line); padding-top: 12px; font-weight: 750; }
+    button, input { font: inherit; }
+    button { border: 1px solid var(--line); background: var(--panel-2); color: var(--text); border-radius: 10px; padding: 10px 14px; cursor: pointer; font-weight: 650; }
+    button:hover { border-color: var(--blue); }
+    button.primary { background: var(--blue-dark); border-color: var(--blue-dark); }
+    button.danger { color: var(--red); padding: 7px 10px; font-size: 13px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    input { background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; min-width: 220px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+    .status { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .status.active { color: var(--green); background: rgba(103,181,138,.12); }
+    .status.revoked { color: var(--red); background: rgba(207,107,107,.12); }
+    .notice { display: none; margin-bottom: 14px; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--amber); background: rgba(210,162,76,.1); line-height: 1.5; word-break: break-all; }
+    .notice.show { display: block; }
+    pre { margin: 0; overflow-x: auto; background: #171719; border: 1px solid var(--line); border-radius: 12px; padding: 16px; line-height: 1.55; font-size: 13px; }
+    .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .plan.featured { border-color: var(--blue); }
+    .price { font-size: 30px; font-weight: 760; margin: 12px 0 4px; }
+    .plan ul { color: var(--muted); line-height: 1.8; padding-left: 18px; margin-bottom: 0; font-size: 14px; }
+    .events { display: grid; gap: 10px; font-size: 13px; }
+    .event { display: flex; justify-content: space-between; gap: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .event span { color: var(--muted); }
+    footer { color: var(--muted); font-size: 13px; margin-top: 22px; line-height: 1.6; }
+    @media (max-width: 860px) {
+      .grid, .plans { grid-template-columns: 1fr 1fr; }
+      .two { grid-template-columns: 1fr; }
+      .hero { display: block; }
+      .tenant { display: none; }
+      .table-wrap { overflow-x: auto; }
+    }
+    @media (max-width: 560px) { .grid, .plans { grid-template-columns: 1fr; } main { padding-inline: 14px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="logo">M</div><div>Meterly<small>API keys &amp; usage billing</small></div></div>
+    <div class="tenant"><strong id="company">Finlytics</strong><br /><span id="planLine">Growth plan</span></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <span class="pill">SaaS demo · Developer tools</span>
+        <h1>Charge for your API by usage, without building billing.</h1>
+        <p>Meterly issues API keys, meters every request, enforces rate limits, and turns usage into an invoice — the billing layer API companies usually spend months building.</p>
+      </div>
+    </section>
+
+    <div id="notice" class="notice"></div>
+
+    <section class="grid" aria-label="Usage summary">
+      <div class="card"><div class="label">API calls this period</div><div class="value" id="used">—</div><div class="sub" id="usedSub">Loading usage…</div></div>
+      <div class="card"><div class="label">Included in plan</div><div class="value" id="included">—</div><div class="sub" id="remaining">—</div></div>
+      <div class="card"><div class="label">Estimated invoice</div><div class="value" id="invoiceTotal">—</div><div class="sub">Including GST, before payment</div></div>
+      <div class="card"><div class="label">Active API keys</div><div class="value" id="activeKeys">—</div><div class="sub">Revoked keys are rejected instantly</div></div>
+    </section>
+
+    <section class="two">
+      <div class="card">
+        <h2>Usage — last 14 days</h2>
+        <div class="section-sub">Every authenticated request becomes one billable unit.</div>
+        <div class="chart" id="chart"></div>
+        <div class="actions">
+          <button class="primary" id="testCall">Send 1 real API call</button>
+          <button data-simulate="100">Simulate 100 calls</button>
+          <button data-simulate="5000">Simulate 5,000 calls</button>
+        </div>
+        <div class="sub" id="callResult">Demo key is already wired to the test button.</div>
+      </div>
+
+      <div class="card">
+        <h2>Current invoice</h2>
+        <div class="section-sub" id="invoicePlan">Growth plan</div>
+        <div class="progress"><div id="quotaBar" style="width:0%"></div></div>
+        <div class="sub" id="quotaText">—</div>
+        <div class="rows" id="invoiceRows"></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom:14px">
+      <h2>API keys</h2>
+      <div class="section-sub">Keys are shown once, then stored only as a SHA-256 hash. Revoking a key blocks it immediately.</div>
+      <div class="actions" style="margin:0 0 14px">
+        <input id="keyName" placeholder="Key name, e.g. Mobile app" maxlength="60" />
+        <button class="primary" id="createKey">Create API key</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Key</th><th>Status</th><th>Calls</th><th>Last used</th><th></th></tr></thead>
+          <tbody id="keysBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="two">
+      <div class="card">
+        <h2>Developer integration</h2>
+        <div class="section-sub">One header is all a customer needs.</div>
+        <pre><code>curl -X POST http://localhost:3000/v1/echo \
+  -H "x-api-key: mk_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Hello"}'</code></pre>
+        <div class="sub" style="margin-top:12px">Response includes billed units, remaining quota, and rate-limit headers. Invalid or revoked keys return <code>401</code>; excess traffic returns <code>429</code>.</div>
+      </div>
+      <div class="card">
+        <h2>Recent metered events</h2>
+        <div class="section-sub">Latest usage recorded by the gateway.</div>
+        <div class="events" id="events"><span class="sub">Send a test call to create an event.</span></div>
+      </div>
+    </section>
+
+    <footer>
+      Demo project: data is seeded in memory and resets when the server restarts.
+      Production version would use Postgres for tenants/usage, Redis for rate limits,
+      and Razorpay or Stripe webhooks for payment collection.
+    </footer>
+  </main>
+
+  <script>
+    const DEMO_KEY = 'mk_live_demo_7f3a9c2e51b84d06a1f0';
+    let currentKey = DEMO_KEY;
+    const fmt = (n) => new Intl.NumberFormat('en-IN').format(n);
+    const inr = (n) => '₹' + fmt(n);
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    async function api(path, options) {
+      const res = await fetch(path, options);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    function renderDashboard(data) {
+      const inv = data.invoice;
+      document.getElementById('company').textContent = data.tenant.company;
+      document.getElementById('planLine').textContent = data.plan.name + ' plan · ' + inr(data.plan.priceInr) + '/month';
+      document.getElementById('used').textContent = fmt(inv.usedUnits);
+      document.getElementById('usedSub').textContent = inv.percentUsed + '% of included quota used';
+      document.getElementById('included').textContent = fmt(inv.includedUnits);
+      document.getElementById('remaining').textContent = fmt(inv.remainingUnits) + ' included calls remaining';
+      document.getElementById('invoiceTotal').textContent = inr(inv.totalInr);
+      document.getElementById('activeKeys').textContent = data.activeKeys;
+      document.getElementById('invoicePlan').textContent = inv.planName + ' plan · ' + inr(inv.planPriceInr) + '/month';
+      document.getElementById('quotaBar').style.width = inv.percentUsed + '%';
+      document.getElementById('quotaText').textContent = fmt(inv.usedUnits) + ' of ' + fmt(inv.includedUnits) + ' included calls';
+      document.getElementById('invoiceRows').innerHTML = [
+        ['Plan', inr(inv.planPriceInr)],
+        ['Overage (' + fmt(inv.overageUnits) + ' calls)', inr(inv.overageInr)],
+        ['GST (18%)', inr(inv.gstInr)],
+      ].map(([k, v]) => '<div class="row"><span>' + k + '</span><strong>' + v + '</strong></div>').join('')
+        + '<div class="row total"><span>Total due</span><span>' + inr(inv.totalInr) + '</span></div>';
+
+      const max = Math.max(...data.usage.map((d) => d.units), 1);
+      document.getElementById('chart').innerHTML = data.usage.map((d, i) =>
+        '<div class="bar-wrap" title="' + d.date + ': ' + fmt(d.units) + ' calls">'
+        + '<div class="bar' + (i === data.usage.length - 1 ? ' today' : '') + '" style="height:' + Math.max(3, (d.units / max) * 82) + '%"></div>'
+        + '<div class="bar-label">' + d.date.slice(5) + '</div></div>'
+      ).join('');
+
+      document.getElementById('events').innerHTML = data.recentEvents.length
+        ? data.recentEvents.map((e) => '<div class="event"><div><strong>' + esc(e.keyName) + '</strong><br /><span>' + esc(e.endpoint) + '</span></div><div style="text-align:right"><strong>+' + fmt(e.units) + '</strong><br /><span>' + new Date(e.at).toLocaleTimeString('en-IN') + '</span></div></div>').join('')
+        : '<span class="sub">Send a test call to create an event.</span>';
+    }
+
+    async function renderKeys() {
+      const { keys } = await api('/api/keys');
+      document.getElementById('keysBody').innerHTML = keys.map((k) =>
+        '<tr><td><strong>' + esc(k.name) + '</strong></td><td><code>' + esc(k.maskedKey) + '</code></td>'
+        + '<td><span class="status ' + k.status + '">' + k.status + '</span></td><td>' + fmt(k.totalCalls) + '</td>'
+        + '<td>' + (k.lastUsedAt ? new Date(k.lastUsedAt).toLocaleString('en-IN') : 'Never') + '</td>'
+        + '<td>' + (k.status === 'active' ? '<button class="danger" data-revoke="' + k.id + '">Revoke</button>' : '') + '</td></tr>'
+      ).join('');
+      document.querySelectorAll('[data-revoke]').forEach((btn) => btn.addEventListener('click', async () => {
+        await api('/api/keys/' + btn.dataset.revoke, { method: 'DELETE' });
+        await refresh();
+      }));
+    }
+
+
+    async function refresh() {
+      renderDashboard(await api('/api/dashboard'));
+      await renderKeys();
+    }
+
+    document.getElementById('createKey').addEventListener('click', async () => {
+      const name = document.getElementById('keyName').value.trim() || 'Untitled key';
+      const data = await api('/api/keys', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }),
+      });
+      currentKey = data.key.plainKey;
+      const notice = document.getElementById('notice');
+      notice.innerHTML = '<strong>Copy your new API key now — it will not be shown again.</strong><br /><code>' + esc(data.key.plainKey) + '</code>';
+      notice.classList.add('show');
+      document.getElementById('keyName').value = '';
+      await refresh();
+    });
+
+    document.getElementById('testCall').addEventListener('click', async () => {
+      const out = document.getElementById('callResult');
+      try {
+        const data = await api('/v1/echo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-api-key': currentKey },
+          body: JSON.stringify({ message: 'Hello from the dashboard' }),
+        });
+        out.textContent = 'Call accepted · billed ' + data.billedUnits + ' unit · ' + fmt(data.remainingIncludedUnits) + ' included calls remaining.';
+      } catch (error) {
+        out.textContent = 'Call rejected: ' + error.message;
+      }
+      await refresh();
+    });
+
+    document.querySelectorAll('[data-simulate]').forEach((btn) => btn.addEventListener('click', async () => {
+      renderDashboard(await api('/api/simulate', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ units: Number(btn.dataset.simulate) }),
+      }));
+      await renderKeys();
+    }));
+
+    refresh().catch((error) => {
+      document.getElementById('callResult').textContent = 'Could not load demo data: ' + error.message;
+    });
+  </script>
+</body>
+</html>

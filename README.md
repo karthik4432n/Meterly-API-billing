@@ -1,6 +1,6 @@
 # Meterly — API Key & Usage Billing SaaS
 
-> **Stripe, but for API usage.**
+> **Stripe, but for API usage**
 > Meterly gives API companies the billing layer they would otherwise spend
 > months building: API keys, per-request metering, rate limits, quotas,
 > overage pricing and monthly invoices.
